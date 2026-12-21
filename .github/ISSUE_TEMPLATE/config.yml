@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安全与隐私边界
+    url: https://github.com/uppercrusteve/jd-qiandao-skill/blob/main/SECURITY.md
+    about: 提 issue 前请看这里；不要在公开 issue 里贴 Cookie、Token 或订单截图。
+  - name: 已知限制与待验证项
+    url: https://github.com/uppercrusteve/jd-qiandao-skill/blob/main/references/journal.md
+    about: 页面降级、互动中心任务不计入等问题先对照战例与待验证清单。

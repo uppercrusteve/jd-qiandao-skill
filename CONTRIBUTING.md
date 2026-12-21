@@ -18,4 +18,9 @@
 - 状态只认接口，DOM 只用来点。别用"按钮变灰"当完成证据。
 - 降级判断必须限定模块范围（`recover(sel)`），不要读整页文案。
 - 新增重试必须有上限，默认 3 次。
-- 修改后跑一次 `node scripts/sign.mjs status --dry` 确认没把只读路径写成写路径。
+- 修改后跑一次 `node scripts/check.mjs`（版本一致/相对链接/语法/凭据形态），再按需手动跑 `node scripts/sign.mjs status --dry` 确认没把只读路径写成写路径。`check.mjs` 不访问京东，不能替代一次真实的 `status` 验证。
+- 行为或限制有变化时同步更新 `references/journal.md` 与 `CHANGELOG.md`；被推翻的旧结论标注「已推翻」，不要删除。
+
+## 环境兼容性反馈同样有价值
+
+如果你在别的系统、Chrome 版本或 Agent harness 上跑过，欢迎开 [Issue](https://github.com/uppercrusteve/jd-qiandao-skill/issues) 回报：环境、通道 A/B、日期、脱敏后的结果、哪些步骤需要改工具名或选择器。请只贴脱敏后的输出，不要贴 Cookie、Token、密码、完整手机号、订单号或收货地址。
