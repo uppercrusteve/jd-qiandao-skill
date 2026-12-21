@@ -11,6 +11,8 @@
 
 **English TL;DR** — An agent skill (`SKILL.md` + `references/`) plus a small Playwright CLI for the daily JD.com Jingdou check-in: sign-in, free browse tasks, and free spins in the interactive center, with API/balance-level verification and documented failure modes. Channel A is an in-browser agent workflow; channel B only automates sign-in. JD's DOM and anti-bot behavior change: treat results as best-effort, not guaranteed. Detailed docs are in Chinese.
 
+> **用 skills CLI 一键安装（第三方目录）**：`npx skills add uppercrusteve/jd-qiandao-skill`（需要 Node.js 22.20+；skills CLI 1.12.1 的 `--list` 已实测能发现 `jd-qiandao`）。skills CLI 会发送匿名使用遥测，对已确认公开的 GitHub 仓库上报仓库与 skill 标识（用于安装计数与榜单），设置 `DISABLE_TELEMETRY=1`（或 `DO_NOT_TRACK=1`）可关闭。安装后的目录与宿主加载以各 Agent/宿主自己的 skills 机制为准；也可以继续手动把本目录放进 Agent 的 skills 目录，或直接让 Agent 读 `SKILL.md`。
+
 ## 60 秒快速开始
 
 两条通道，按手上的工具选一条。以下时间不含安装依赖与首次人工登录的等待。
