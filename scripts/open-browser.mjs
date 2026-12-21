@@ -11,11 +11,11 @@
  * 关闭窗口或 Ctrl-C 即结束。登录态留在 profile 里。
  */
 
-import path from 'node:path';
-import fs from 'node:fs';
-import os from 'node:os';
+import path from "node:path";
+import fs from "node:fs";
+import os from "node:os";
 
-const PW = process.env.PLAYWRIGHT_MODULE || 'playwright';
+const PW = process.env.PLAYWRIGHT_MODULE || "playwright";
 const { chromium } = await import(PW);
 
 const argv = process.argv.slice(2);
@@ -26,59 +26,82 @@ const opt = (n, d) => {
 const flag = (n) => argv.includes(`--${n}`);
 
 const PROFILE = path.resolve(
-  opt('profile', process.env.JD_PROFILE || path.join(os.homedir(), '.jd', 'qiandao-profile'))
+  opt(
+    "profile",
+    process.env.JD_PROFILE || path.join(os.homedir(), ".jd", "qiandao-profile"),
+  ),
 );
-const URL = opt('url', 'https://www.jd.com/');
-const OPEN_DRAWER = !flag('no-drawer');
+const URL = opt("url", "https://www.jd.com/");
+const OPEN_DRAWER = !flag("no-drawer");
 
 fs.mkdirSync(PROFILE, { recursive: true });
 
 const ctx = await chromium.launchPersistentContext(PROFILE, {
   headless: false,
-  ...(process.env.JD_CHANNEL !== 'chromium' ? { channel: 'chrome' } : {}),
+  ...(process.env.JD_CHANNEL !== "chromium" ? { channel: "chrome" } : {}),
   viewport: { width: 1440, height: 900 },
-  locale: 'zh-CN',
-  timezoneId: 'Asia/Shanghai',
-  ignoreDefaultArgs: ['--use-mock-keychain'],
-  args: ['--disable-blink-features=AutomationControlled', '--no-first-run', '--no-default-browser-check', '--start-maximized'],
+  locale: "zh-CN",
+  timezoneId: "Asia/Shanghai",
+  ignoreDefaultArgs: ["--use-mock-keychain"],
+  args: [
+    "--disable-blink-features=AutomationControlled",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--start-maximized",
+  ],
 });
 
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 page.setDefaultTimeout(20000);
 
-await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+await page
+  .goto(URL, { waitUntil: "domcontentloaded", timeout: 45000 })
+  .catch(() => {});
 await page.waitForTimeout(3000);
 
 // 页面是不是登录态、抽屉能不能开，都打一行出来，方便对照
 const info = await page
   .evaluate(() => ({
-    guest: /你好[，,]?\s*请登录|免费注册/.test(document.body.innerText || ''),
-    entry: !!document.querySelector('.checkin_entry, #checkin_entry'),
-    docked: !!document.querySelector('.jd-main-risk-fallback'),
-    blocked: /当前页面异常/.test(document.body.innerText || ''),
+    guest: /你好[，,]?\s*请登录|免费注册/.test(document.body.innerText || ""),
+    entry: !!document.querySelector(".checkin_entry, #checkin_entry"),
+    docked: !!document.querySelector(".jd-main-risk-fallback"),
+    blocked: /当前页面异常/.test(document.body.innerText || ""),
   }))
   .catch(() => ({}));
 
 console.log(
   JSON.stringify(
-    { url: page.url(), profile: PROFILE, loggedIn: !info.guest, checkinEntry: info.entry, riskOverlay: info.docked, pageBlocked: info.blocked },
+    {
+      url: page.url(),
+      profile: PROFILE,
+      loggedIn: !info.guest,
+      checkinEntry: info.entry,
+      riskOverlay: info.docked,
+      pageBlocked: info.blocked,
+    },
     null,
-    1
-  )
+    1,
+  ),
 );
 
 if (OPEN_DRAWER && info.entry) {
-  await page.evaluate(() => document.querySelector('.checkin_entry')?.click());
+  await page.evaluate(() => document.querySelector(".checkin_entry")?.click());
   await page.waitForTimeout(2500);
-  const opened = await page.evaluate(() => !!document.querySelector('.task-row'));
-  console.log(opened ? '京豆抽屉已打开，可以直接点「去完成」' : '抽屉没打开，请手动点右上角京豆模块');
+  const opened = await page.evaluate(
+    () => !!document.querySelector(".task-row"),
+  );
+  console.log(
+    opened
+      ? "京豆抽屉已打开，可以直接点「去完成」"
+      : "抽屉没打开，请手动点右上角京豆模块",
+  );
 }
 
-console.log('窗口保持打开。你要关掉它，直接关窗口或按 Ctrl-C。');
+console.log("窗口保持打开。你要关掉它，直接关窗口或按 Ctrl-C。");
 
 // 保持进程存活；窗口被用户关掉就退出
 await new Promise((resolve) => {
-  ctx.on('close', resolve);
+  ctx.on("close", resolve);
   setInterval(async () => {
     if (ctx.pages().length === 0) resolve();
   }, 2000);
