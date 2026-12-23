@@ -41,17 +41,35 @@ if (fm) {
   }
 }
 ok("SKILL.md name is jd-qiandao", fields.name === "jd-qiandao");
-ok("SKILL.md version is semver", /^\d+\.\d+\.\d+$/.test(fields.version || ""), `got ${fields.version || "(missing)"}`);
+ok(
+  "SKILL.md version is semver",
+  /^\d+\.\d+\.\d+$/.test(fields.version || ""),
+  `got ${fields.version || "(missing)"}`,
+);
 ok("SKILL.md license is MIT", fields.license === "MIT");
-ok("SKILL.md description is non-empty", (fields.description || "").length >= 40);
+ok(
+  "SKILL.md description is non-empty",
+  (fields.description || "").length >= 40,
+);
 
 // 2. CHANGELOG 首条版本与 SKILL.md 一致
 const changelog = read("CHANGELOG.md");
 const firstVersion = changelog.match(/^##\s+(\d+\.\d+\.\d+)/m)?.[1];
-ok("CHANGELOG top version matches SKILL.md", !!firstVersion && firstVersion === fields.version, `skill=${fields.version} changelog=${firstVersion}`);
+ok(
+  "CHANGELOG top version matches SKILL.md",
+  !!firstVersion && firstVersion === fields.version,
+  `skill=${fields.version} changelog=${firstVersion}`,
+);
 
 // 3. 必填文件存在
-for (const rel of ["README.md", "SKILL.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE"]) {
+for (const rel of [
+  "README.md",
+  "SKILL.md",
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
+  "LICENSE",
+]) {
   ok(`required file: ${rel}`, exists(rel));
 }
 
@@ -74,7 +92,8 @@ for (const doc of docs) {
   const text = read(doc).replace(/```[\s\S]*?```/g, "");
   for (const m of text.matchAll(linkRe)) {
     const href = m[1].trim();
-    if (!href || href.startsWith("#") || /^[a-z][a-z0-9+.-]*:/i.test(href)) continue;
+    if (!href || href.startsWith("#") || /^[a-z][a-z0-9+.-]*:/i.test(href))
+      continue;
     const target = decodeURIComponent(href.split("#")[0]);
     if (!target) continue;
     linkCount++;
@@ -85,15 +104,28 @@ for (const doc of docs) {
 ok("relative markdown links found", linkCount >= 10, `found ${linkCount}`);
 
 // 5. Node 脚本语法（不执行脚本主体）
-for (const rel of ["scripts/sign.mjs", "scripts/open-browser.mjs", "scripts/check.mjs"]) {
-  const r = spawnSync(process.execPath, ["--check", path.join(root, rel)], { encoding: "utf8" });
-  ok(`node --check ${rel}`, r.status === 0, (r.stderr || "").trim().split(/\r?\n/)[0] || "");
+for (const rel of [
+  "scripts/sign.mjs",
+  "scripts/open-browser.mjs",
+  "scripts/check.mjs",
+]) {
+  const r = spawnSync(process.execPath, ["--check", path.join(root, rel)], {
+    encoding: "utf8",
+  });
+  ok(
+    `node --check ${rel}`,
+    r.status === 0,
+    (r.stderr || "").trim().split(/\r?\n/)[0] || "",
+  );
 }
 
 // 6. .gitignore 必须挡住本地运行产物
 const ignore = read(".gitignore");
 for (const pat of ["profile*/", "runs/", "node_modules/", "*.log", "*.png"]) {
-  ok(`.gitignore covers ${pat}`, ignore.split(/\r?\n/).some((l) => l.trim() === pat));
+  ok(
+    `.gitignore covers ${pat}`,
+    ignore.split(/\r?\n/).some((l) => l.trim() === pat),
+  );
 }
 
 // 7. 常见凭据形态扫描（只扫文本源码/文档；命中只报文件与规则名，不回显内容）
@@ -105,7 +137,16 @@ const secretRules = [
   ["OpenAI-style secret key", /\bsk-[A-Za-z0-9_-]{20,}\b/],
   ["bare mainland China mobile number", /(?<!\d)1[3-9]\d{9}(?!\d)/],
 ];
-const textExt = new Set([".md", ".mjs", ".js", ".json", ".txt", ".yml", ".yaml", ".sh"]);
+const textExt = new Set([
+  ".md",
+  ".mjs",
+  ".js",
+  ".json",
+  ".txt",
+  ".yml",
+  ".yaml",
+  ".sh",
+]);
 const walk = (dir) => {
   const out = [];
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -134,15 +175,28 @@ ok("text files scanned", scanned > 10, `scanned ${scanned}`);
 const ls = spawnSync("git", ["ls-files"], { cwd: root, encoding: "utf8" });
 if (ls.status === 0) {
   const tracked = ls.stdout.split(/\r?\n/).filter(Boolean);
-  const bad = tracked.filter((f) => /(^|\/)(profile[^/]*|runs)\//.test(f) || /\.(log|png)$/i.test(f) || /(^|\/)(Cookies|Local State|Login Data)$/.test(f));
-  ok("no tracked profile/runs/log/png/cookie files", bad.length === 0, bad.join(", "));
+  const bad = tracked.filter(
+    (f) =>
+      /(^|\/)(profile[^/]*|runs)\//.test(f) ||
+      /\.(log|png)$/i.test(f) ||
+      /(^|\/)(Cookies|Local State|Login Data)$/.test(f),
+  );
+  ok(
+    "no tracked profile/runs/log/png/cookie files",
+    bad.length === 0,
+    bad.join(", "),
+  );
 } else {
   console.log("note: git not available, skipped tracked-file check");
 }
 
 if (failures.length) {
-  console.error(`check failed: ${failures.length} failure(s), ${passed} passed`);
+  console.error(
+    `check failed: ${failures.length} failure(s), ${passed} passed`,
+  );
   for (const f of failures) console.error(`  ✗ ${f}`);
   process.exit(1);
 }
-console.log(`check ok: ${passed} checks passed (${linkCount} relative links, ${scanned} text files scanned)`);
+console.log(
+  `check ok: ${passed} checks passed (${linkCount} relative links, ${scanned} text files scanned)`,
+);
