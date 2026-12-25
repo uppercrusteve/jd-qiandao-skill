@@ -11,7 +11,7 @@
 
 **English TL;DR** — An agent skill (`SKILL.md` + `references/`) plus a small Playwright CLI for the daily JD.com Jingdou check-in: sign-in, free browse tasks, and free spins in the interactive center, with API/balance-level verification and documented failure modes. Channel A is an in-browser agent workflow; channel B only automates sign-in. JD's DOM and anti-bot behavior change: treat results as best-effort, not guaranteed. Detailed docs are in Chinese.
 
-> **用 skills CLI 一键安装（第三方目录）**：`npx skills add uppercrusteve/jd-qiandao-skill`（需要 Node.js 22.20+；skills CLI 1.12.1 的 `--list` 已实测能发现 `jd-qiandao`）。skills CLI 会发送匿名使用遥测，对已确认公开的 GitHub 仓库上报仓库与 skill 标识（用于安装计数与榜单），设置 `DISABLE_TELEMETRY=1`（或 `DO_NOT_TRACK=1`）可关闭。安装后的目录与宿主加载以各 Agent/宿主自己的 skills 机制为准；也可以继续手动把本目录放进 Agent 的 skills 目录，或直接让 Agent 读 `SKILL.md`。
+> **用 skills CLI 一键安装（第三方 CLI，直接从本 GitHub 仓库读取）**：`npx skills add uppercrusteve/jd-qiandao-skill`（需要 Node.js 22.20+；skills CLI 1.12.1 的 `--list` 已实测能发现 `jd-qiandao`）。skills CLI 会发送匿名使用遥测，对已确认公开的 GitHub 仓库上报仓库与 skill 标识（用于安装计数与榜单），设置 `DISABLE_TELEMETRY=1`（或 `DO_NOT_TRACK=1`）可关闭。安装后的目录与宿主加载以各 Agent/宿主自己的 skills 机制为准；也可以继续手动把本目录放进 Agent 的 skills 目录，或直接让 Agent 读 `SKILL.md`。
 
 ## 60 秒快速开始
 
@@ -118,6 +118,7 @@ node scripts/check.mjs
 ## 时效、版本与许可
 
 - 当前版本 **2.0.0**：`SKILL.md` frontmatter、`CHANGELOG.md` 与 [v2.0.0 Release](https://github.com/uppercrusteve/jd-qiandao-skill/releases/tag/v2.0.0) 对齐；仓库没有 npm 包元数据，不另行编造。
+- 最近维护检查（2026-12-26）：`node scripts/check.mjs` 与 CI 通过；skills CLI 仍可从本仓库发现 `jd-qiandao`；未改运行时脚本、未发新版本。skills.sh 的目录页当前仍显示未收录占位内容、计数徽章尚无数据，因此这里只给 `skills` CLI 命令，不放失效的目录链接或徽章。
 - 选择器基于 2026-11-20 的抽屉结构、2026-11-25 的转盘结构；规则快照记于 2026-11-20。京东改版或大促后先怀疑这些锚点，重新定位再回填 `references/`，别硬套。
 - 许可：[MIT](./LICENSE)。
 

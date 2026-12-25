@@ -34,6 +34,15 @@
 - 修正 `SECURITY.md` 对 `.gitignore` 排除项与可选代填登录的表述
 - 新增 GitHub Issue 表单；发布首个 GitHub Release `v2.0.0` 并设置仓库 topics / About 描述
 
+### 维护检查（2026-12-26）
+
+只记录事实，不改运行时行为、不新发版本：
+
+- `node scripts/check.mjs` 通过；`9c03b030`（2026-12-23 的安全格式化提交，只重排 `scripts/check.mjs`）的 `check` CI 为 success；当前无开放 issue、PR 或评论。
+- 安装入口复核：`npx -y skills@latest add uppercrusteve/jd-qiandao-skill --list`（skills CLI 1.12.1，`engines.node >= 22.20.0`）仍返回 `Found 1 skill` → `jd-qiandao`。
+- `skills.sh` 目录页的 `jd-qiandao` 路径虽返回 HTTP 200，但页面内容仍是「isn't available in this repository」的未收录占位，计数徽章为 `resource not found`；README 保留可用的 `skills` CLI 命令，不放失效徽章或目录链接，也不声称已被目录收录。
+- 真实京东站点的未签态文案、互动中心任务计数等仍为待验证项，见 `references/journal.md`；本次维护没有京东登录环境，不新增「已验证/已修复」的声明。
+
 ## 1.0.0 — 2026-11-20
 
 首个可用版本。
